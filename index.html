@@ -71,10 +71,11 @@ h2{font-size:17px;margin:0;font-weight:700}
 .r2 select{flex:1;min-width:0;font-size:13px;padding:6px 10px}
 .tr{flex:none;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #2B4A3E;background:#16261F;color:#8FA99D;cursor:pointer;transition:transform .15s,background .25s,color .25s,box-shadow .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
 .tr:active{transform:scale(.93)}
-.paid .tr{background:linear-gradient(135deg,#6EE7B7,#34D399);color:#04251A;border-color:transparent;box-shadow:0 0 14px rgba(52,211,153,.55),0 0 2px rgba(110,231,183,.9)}
-.pop .tr{animation:glow .5s ease-out}
+.r3{display:flex;justify-content:flex-end}
+.tr.on{background:linear-gradient(135deg,#6EE7B7,#34D399);color:#04251A;border-color:transparent;box-shadow:0 0 14px rgba(52,211,153,.55),0 0 2px rgba(110,231,183,.9)}
+.pop .tr.on{animation:glow .5s ease-out}
 @keyframes glow{0%{box-shadow:0 0 0 rgba(52,211,153,0);transform:scale(.9)}60%{box-shadow:0 0 26px rgba(52,211,153,.9);transform:scale(1.06)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.pop .tr{animation:none}}
+@media (prefers-reduced-motion:reduce){.pop .tr.on{animation:none}}
 .paid .n{color:var(--muted);text-decoration:line-through}
 .nt{font-size:14px;padding:8px 12px;color:var(--muted)}
 .rm{flex:none;border:0;background:transparent;color:var(--red);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:10px 6px;margin-top:2px;min-width:38px}
@@ -153,7 +154,7 @@ function ens(){var m=mk();if(!D.months[m])D.months[m]={income:0,items:[]};return
 function src(){var m=mk(),ks=Object.keys(D.months).sort(),b=null;ks.forEach(function(k){if(k<m)b=k});return b||ks.filter(function(k){return k!==m}).pop()||null}
 function sum(){
 var R=rec()||{income:0,items:[]},t=0,pd=0,n=0,dn=0,c={komitmen:0,simpanan:0,lain:0};
-R.items.forEach(function(x){t+=x.amt;n++;c[x.type]=(c[x.type]||0)+x.amt;if(x.paid){pd+=x.amt;dn++}});
+R.items.forEach(function(x){t+=x.amt;n++;c[x.type]=(c[x.type]||0)+x.amt;if(x.paid||x.done){pd+=x.amt;dn++}});
 var pc=t>0?Math.round(pd/t*100):0;
 $("bal").textContent=fm(R.income);
 $("tot").textContent=fm(t);$("pd").textContent=fm(pd);$("un").textContent=fm(t-pd);$("pc").textContent=pc+"%";
@@ -171,7 +172,7 @@ if(!R){var sc=src();L.innerHTML='<div class="empty">Belum ada rekod untuk '+MN[v
 if(!R.items.length){L.innerHTML='<div class="empty">Belum ada komitmen. Tekan + Tambah Komitmen.</div>';return}
 L.innerHTML=R.items.map(function(x){
 var d='data-i="'+x.id+'" data-f=';
-return '<div class="li'+(x.paid?" paid":"")+(last===x.id?" pop":"")+'"><button class="ck" data-t="'+x.id+'" aria-label="Tandakan '+esc(x.name)+' sudah bayar">'+TK+'</button><div class="mid"><div class="r1"><input class="n" '+d+'"name" type="text" maxlength="60" value="'+esc(x.name)+'" aria-label="Nama"><div class="amw"><b>RM</b><input '+d+'"amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="'+(x.amt||"")+'" aria-label="Jumlah (RM)"></div></div><div class="r2"><select '+d+'"type" aria-label="Jenis">'+TY.map(function(y){return '<option value="'+y[0]+'"'+(y[0]===x.type?" selected":"")+'>'+y[1]+'</option>'}).join("")+'</select><button class="tr" data-t="'+x.id+'" aria-pressed="'+(x.paid?"true":"false")+'">'+(x.paid?"&#10003; Dah Transfer":"Belum Transfer")+'</button></div><input class="nt" '+d+'"note" type="text" maxlength="80" placeholder="Nota" value="'+esc(x.note||"")+'" aria-label="Nota"></div><button class="rm'+(pend===x.id?" c":"")+'" data-d="'+x.id+'" aria-label="Padam">'+(pend===x.id?"Pasti?":"&times;")+'</button></div>'}).join("");
+return '<div class="li'+((x.paid||x.done)?" paid":"")+(last===x.id?" pop":"")+'"><button class="ck" data-t="'+x.id+'" aria-label="Tandakan '+esc(x.name)+' sudah bayar">'+TK+'</button><div class="mid"><div class="r1"><input class="n" '+d+'"name" type="text" maxlength="60" value="'+esc(x.name)+'" aria-label="Nama"><div class="amw"><b>RM</b><input '+d+'"amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="'+(x.amt||"")+'" aria-label="Jumlah (RM)"></div></div><div class="r2"><select '+d+'"type" aria-label="Jenis">'+TY.map(function(y){return '<option value="'+y[0]+'"'+(y[0]===x.type?" selected":"")+'>'+y[1]+'</option>'}).join("")+'</select><button class="tr'+(x.paid?" on":"")+'" data-t="'+x.id+'" aria-pressed="'+(x.paid?"true":"false")+'">'+(x.paid?"&#10003; Dah Transfer":"Belum Transfer")+'</button></div><div class="r3"><button class="tr'+(x.done?" on":"")+'" data-p="'+x.id+'" aria-pressed="'+(x.done?"true":"false")+'">'+(x.done?"&#10003; Done Payment":"Done Payment")+'</button></div><input class="nt" '+d+'"note" type="text" maxlength="80" placeholder="Nota" value="'+esc(x.note||"")+'" aria-label="Nota"></div><button class="rm'+(pend===x.id?" c":"")+'" data-d="'+x.id+'" aria-label="Padam">'+(pend===x.id?"Pasti?":"&times;")+'</button></div>'}).join("");
 }
 function view(){var R=rec();$("inc").value=R&&R.income?R.income:"";sum();list()}
 function go(){$("sm").value=vm;$("sy").value=vy;pend=null;view()}
@@ -187,7 +188,8 @@ var a=t.getAttribute("data-a"),id=t.getAttribute("data-t"),d=t.getAttribute("dat
 if(a==="bl"){ens();save();view();return}
 if(a==="cp"){var S0=D.months[src()],R=ens(),st=Date.now();R.income=S0.income;R.items=S0.items.map(function(x,i){return mi("c"+st+i,x.name,x.amt,x.type,x.note,false)});save();view();return}
 var R=rec();if(!R)return;
-if(id){R.items.forEach(function(x){if(x.id===id)x.paid=!x.paid});pend=null;last=id;save();sum();list();last=null}
+var pi=t.getAttribute("data-p");
+if(id||pi){var k=id||pi;R.items.forEach(function(x){if(x.id!==k)return;if(pi)x.done=!x.done;else if(t.classList.contains("ck")){var c=x.paid||x.done;x.paid=!c;x.done=false}else x.paid=!x.paid});pend=null;last=k;save();sum();list();last=null}
 else if(d){if(pend===d){R.items=R.items.filter(function(x){return x.id!==d});pend=null;save();sum();list()}else{pend=d;list()}}
 });
 function edit(e){
@@ -198,7 +200,7 @@ $("list").addEventListener("input",edit);$("list").addEventListener("change",edi
 $("inc").addEventListener("input",function(){ens().income=Math.max(0,parseFloat(this.value)||0);save();sum();if(!rec().items.length)list()});
 $("rs").addEventListener("click",function(){
 var b=this;if(!rst){rst=1;b.textContent="Pasti reset?";b.className="ghost c";setTimeout(function(){rst=0;b.textContent="Reset bayaran";b.className="ghost"},3000);return}
-rst=0;b.textContent="Reset bayaran";b.className="ghost";var R=rec();if(R)R.items.forEach(function(x){x.paid=false});save();sum();list()});
+rst=0;b.textContent="Reset bayaran";b.className="ghost";var R=rec();if(R)R.items.forEach(function(x){x.paid=false;x.done=false});save();sum();list()});
 $("tg").addEventListener("click",function(){$("af").hidden=false;$("an").focus()});
 function closeAf(){$("af").hidden=true;$("an").value=$("aa").value=$("ao").value="";$("ae").textContent=""}
 $("ac").addEventListener("click",closeAf);
