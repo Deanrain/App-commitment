@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Commitment">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0F6E56">
 <meta name="claude:search" content="Commitment ialah app kewangan peribadi untuk menjejak komitmen bulanan seperti pinjaman, kad kredit, bil dan langganan. Masukkan pendapatan, tambah dan ubah komitmen terus dalam senarai dengan nota ringkas, tandakan yang sudah dibayar dan lihat jumlah komitmen, baki selepas komitmen dan baki duit semasa. Setiap bulan dan tahun ada rekod sendiri, termasuk simpanan dan perbelanjaan lain. Reka bentuk hijau gelap dengan aksen emerald. Mirip penjejak bil atau budget tracker.">
 <style>
@@ -68,8 +69,12 @@ h2{font-size:17px;margin:0;font-weight:700}
 .amw b{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);font-weight:500}
 .amw input{padding-left:38px;font-weight:700}
 .r2 select{flex:1;min-width:0;font-size:13px;padding:6px 10px}
-.bd{flex:none;font-size:11px;font-weight:700;letter-spacing:.4px;padding:6px 10px;border-radius:999px;background:rgba(250,199,117,.14);color:var(--gold)}
-.paid .bd{background:rgba(52,211,153,.14);color:var(--em)}
+.tr{flex:none;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #2B4A3E;background:#16261F;color:#8FA99D;cursor:pointer;transition:transform .15s,background .25s,color .25s,box-shadow .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
+.tr:active{transform:scale(.93)}
+.paid .tr{background:linear-gradient(135deg,#6EE7B7,#34D399);color:#04251A;border-color:transparent;box-shadow:0 0 14px rgba(52,211,153,.55),0 0 2px rgba(110,231,183,.9)}
+.pop .tr{animation:glow .5s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 rgba(52,211,153,0);transform:scale(.9)}60%{box-shadow:0 0 26px rgba(52,211,153,.9);transform:scale(1.06)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pop .tr{animation:none}}
 .paid .n{color:var(--muted);text-decoration:line-through}
 .nt{font-size:14px;padding:8px 12px;color:var(--muted)}
 .rm{flex:none;border:0;background:transparent;color:var(--red);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:10px 6px;margin-top:2px;min-width:38px}
@@ -166,7 +171,7 @@ if(!R){var sc=src();L.innerHTML='<div class="empty">Belum ada rekod untuk '+MN[v
 if(!R.items.length){L.innerHTML='<div class="empty">Belum ada komitmen. Tekan + Tambah Komitmen.</div>';return}
 L.innerHTML=R.items.map(function(x){
 var d='data-i="'+x.id+'" data-f=';
-return '<div class="li'+(x.paid?" paid":"")+(last===x.id?" pop":"")+'"><button class="ck" data-t="'+x.id+'" aria-label="Tandakan '+esc(x.name)+' sudah bayar">'+TK+'</button><div class="mid"><div class="r1"><input class="n" '+d+'"name" type="text" maxlength="60" value="'+esc(x.name)+'" aria-label="Nama"><div class="amw"><b>RM</b><input '+d+'"amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="'+(x.amt||"")+'" aria-label="Jumlah (RM)"></div></div><div class="r2"><select '+d+'"type" aria-label="Jenis">'+TY.map(function(y){return '<option value="'+y[0]+'"'+(y[0]===x.type?" selected":"")+'>'+y[1]+'</option>'}).join("")+'</select><span class="bd">'+(x.paid?"SUDAH BAYAR":"BELUM BAYAR")+'</span></div><input class="nt" '+d+'"note" type="text" maxlength="80" placeholder="Nota" value="'+esc(x.note||"")+'" aria-label="Nota"></div><button class="rm'+(pend===x.id?" c":"")+'" data-d="'+x.id+'" aria-label="Padam">'+(pend===x.id?"Pasti?":"&times;")+'</button></div>'}).join("");
+return '<div class="li'+(x.paid?" paid":"")+(last===x.id?" pop":"")+'"><button class="ck" data-t="'+x.id+'" aria-label="Tandakan '+esc(x.name)+' sudah bayar">'+TK+'</button><div class="mid"><div class="r1"><input class="n" '+d+'"name" type="text" maxlength="60" value="'+esc(x.name)+'" aria-label="Nama"><div class="amw"><b>RM</b><input '+d+'"amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="'+(x.amt||"")+'" aria-label="Jumlah (RM)"></div></div><div class="r2"><select '+d+'"type" aria-label="Jenis">'+TY.map(function(y){return '<option value="'+y[0]+'"'+(y[0]===x.type?" selected":"")+'>'+y[1]+'</option>'}).join("")+'</select><button class="tr" data-t="'+x.id+'" aria-pressed="'+(x.paid?"true":"false")+'">'+(x.paid?"&#10003; Dah Transfer":"Belum Transfer")+'</button></div><input class="nt" '+d+'"note" type="text" maxlength="80" placeholder="Nota" value="'+esc(x.note||"")+'" aria-label="Nota"></div><button class="rm'+(pend===x.id?" c":"")+'" data-d="'+x.id+'" aria-label="Padam">'+(pend===x.id?"Pasti?":"&times;")+'</button></div>'}).join("");
 }
 function view(){var R=rec();$("inc").value=R&&R.income?R.income:"";sum();list()}
 function go(){$("sm").value=vm;$("sy").value=vy;pend=null;view()}
@@ -209,6 +214,7 @@ var q;try{q=JSON.parse($("bx").value)}catch(e){}
 if(!q||!q.months||typeof q.months!=="object"||!Object.keys(q.months).every(function(k){return q.months[k]&&Array.isArray(q.months[k].items)})){$("be").textContent="Teks sandaran tak sah. Tampal teks penuh dahulu.";return}
 if(!imc){imc=1;$("be").textContent="Ini akan ganti semua data semasa. Tekan Import sekali lagi untuk sahkan.";setTimeout(function(){imc=0},5000);return}
 imc=0;D=q;save();$("be").textContent="Data berjaya diimport.";view()});
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 go();
 </script>
 </body>
